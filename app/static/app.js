@@ -749,6 +749,15 @@ const App = () => {
                         <span><i data-lucide="search" className="w-4 h-4"></i></span>
                         Screener
                     </button>
+                    <a
+                        href="/terminal"
+                        target="_blank"
+                        className="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border border-amber-500/40 text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 hover:border-amber-400"
+                        title="Open Sona Ai Financial Terminal"
+                    >
+                        <span><i data-lucide="terminal" className="w-4 h-4 text-amber-400"></i></span>
+                        Terminal
+                    </a>
                 </div>
             </header>
 

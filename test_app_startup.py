@@ -21,6 +21,12 @@ try:
     print("\nTesting analysis module...")
     from app.analysis import analyze_market_structure
     print("✅ Analysis module imported successfully!")
+
+    print("\nTesting terminal module & database...")
+    from app.terminal.database import init_db
+    from app.terminal.router import router as terminal_router
+    init_db()
+    print("✅ Terminal module & database verified successfully!")
     
     print("\n" + "="*60)
     print("🎉 ALL IMPORTS SUCCESSFUL!")

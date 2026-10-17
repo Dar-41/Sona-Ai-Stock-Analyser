@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sona Ai Terminal</title>
+    <link rel="stylesheet" href="/static/terminal.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="terminal-body">
+    <!-- Top System Header -->
+    <header class="terminal-header">
+        <div class="header-left">
+            <span class="terminal-brand"><span class="brand-glow">SONA AI</span> TERMINAL</span>
+            <span class="terminal-ver">v1.0.4-PRO</span>
+            <span class="live-clock" id="live-clock">--:--:-- UTC</span>
+        </div>
+        <div class="header-center">
+            <div class="command-bar-wrapper">
+                <span class="cmd-prompt">SONA&gt;</span>
+                <input type="text" id="cmd-input" class="cmd-input" placeholder="Type ticker or cmd (e.g. AAPL, AMD, TSM FA, ECO, MKTS, RISK)..." autocomplete="off" spellcheck="false">
+                <button id="cmd-exec-btn" class="cmd-btn" title="Execute command (Enter)">&lt;EXEC&gt;</button>
+            </div>
+            <div id="cmd-suggestions" class="cmd-suggestions" style="display:none;"></div>
+        </div>
+        <div class="header-right">
+            <button id="refresh-cache-btn" class="header-btn" title="Refresh background data cache">[REFRESH CACHE]</button>
+            <span class="connection-status"><span class="status-dot"></span> LIVE</span>
+        </div>
+    </header>
+
+    <!-- Function Key Tab Navigation -->
+    <nav class="function-tab-bar">
+        <button class="f-tab active" data-tab="mkts" data-key="F1"><span class="f-key">F1</span> MKTS</button>
+        <button class="f-tab" data-tab="quote" data-key="F2"><span class="f-key">F2</span> QUOTE</button>
+        <button class="f-tab" data-tab="fa" data-key="F3"><span class="f-key">F3</span> FA</button>
+        <button class="f-tab" data-tab="risk" data-key="F4"><span class="f-key">F4</span> RISK</button>
+        <button class="f-tab" data-tab="news" data-key="F5"><span class="f-key">F5</span> NEWS</button>
+        <button class="f-tab" data-tab="eco" data-key="F6"><span class="f-key">F6</span> ECO</button>
+        
+        <div class="tab-ticker-selector">
+            <label for="active-ticker-select">ACTIVE TKR:</label>
+            <select id="active-ticker-select" class="terminal-select">
+                <option value="AAPL">AAPL (Apple)</option>
+                <option value="MSFT">MSFT (Microsoft)</option>
+                <option value="NVDA">NVDA (NVIDIA)</option>
+                <option value="AMZN">AMZN (Amazon)</option>
+                <option value="GOOGL">GOOGL (Alphabet)</option>
+                <option value="META">META (Meta)</option>
+                <option value="TSLA">TSLA (Tesla)</option>
+                <option value="JPM">JPM (JPMorgan)</option>
+                <option value="V">V (Visa)</option>
+                <option value="SPY">SPY (S&amp;P 500)</option>
+                <option value="QQQ">QQQ (Nasdaq 100)</option>
+            </select>
+        </div>
+    </nav>
+
+    <!-- Macro Strip (Top Banner) -->
+    <div class="macro-strip-bar" id="macro-strip-bar">
+        <div class="strip-item"><span class="strip-lbl">FED FUNDS:</span> <span class="strip-val" id="ms-fedfunds">--%</span></div>
+        <div class="strip-item"><span class="strip-lbl">10Y YIELD:</span> <span class="strip-val" id="ms-10y">--%</span></div>
+        <div class="strip-item"><span class="strip-lbl">2s10s SPREAD:</span> <span class="strip-val" id="ms-spread">-- bps</span></div>
+        <div class="strip-item"><span class="strip-lbl">CPI YoY:</span> <span class="strip-val" id="ms-cpi">--%</span></div>
+        <div class="strip-item"><span class="strip-lbl">UNRATE:</span> <span class="strip-val" id="ms-unrate">--%</span></div>
+        <div class="strip-item strip-meta"><span id="macro-strip-meta">SOURCE: FRED | UPDATED: --</span></div>
+    </div>
+
+    <!-- Main Workspace Container -->
+    <main class="terminal-workspace">
+        
+        <!-- ==================== TAB 1: MKTS ==================== -->
+        <section id="tab-mkts" class="tab-pane active">
+            <div class="dense-grid grid-2col">
+                <!-- Market Major Indices Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">MARKET INDICES &amp; BENCHMARKS</span>
+                        <div class="panel-meta">
+                            <span class="badge badge-delayed">DELAYED</span>
+                            <span class="panel-time" id="mkts-indices-time">UPDATED: --</span>
+                            <span class="panel-source">SRC: yfinance</span>
+                        </div>
+                    </div>
+                    <div class="panel-body table-responsive">
+                        <table class="terminal-table" id="market-indices-table">
+                            <thead>
+                                <tr>
+                                    <th>SYMBOL</th>
+                                    <th>NAME</th>
+                                    <th class="num">PRICE</th>
+                                    <th class="num">CHG</th>
+                                    <th class="num">%CHG</th>
+                                    <th class="num">DAY HIGH</th>
+                                    <th class="num">DAY LOW</th>
+                                    <th class="num">VOLUME</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="8" class="loading-cell">Loading market indices from database...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Watchlist Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="title-with-control">
+                            <span class="panel-title">WATCHLIST MONITORS</span>
+                            <button id="toggle-watchlist-modal-btn" class="micro-btn">[EDIT WATCHLIST]</button>
+                        </div>
+                        <div class="panel-meta">
+                            <span class="badge badge-delayed">DELAYED</span>
+                            <span class="panel-time" id="mkts-watchlist-time">UPDATED: --</span>
+                            <span class="panel-source">SRC: yfinance</span>
+                        </div>
+                    </div>
+                    <div class="panel-body table-responsive">
+                        <table class="terminal-table" id="watchlist-table">
+                            <thead>
+                                <tr>
+                                    <th>TICKER</th>
+                                    <th class="num">PRICE</th>
+                                    <th class="num">CHG</th>
+                                    <th class="num">%CHG</th>
+                                    <th class="num">DAY HIGH</th>
+                                    <th class="num">DAY LOW</th>
+                                    <th class="num">VOLUME</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="8" class="loading-cell">Loading watchlist quotes from database...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Macro Overview Panel in MKTS -->
+            <div class="panel mt-10">
+                <div class="panel-header">
+                    <span class="panel-title">MACRO CONDITIONS STRIP DETAIL</span>
+                    <div class="panel-meta">
+                        <span class="panel-time" id="mkts-macro-time">UPDATED: --</span>
+                        <span class="panel-source">SRC: FRED (Federal Reserve Economic Data)</span>
+                    </div>
+                </div>
+                <div class="panel-body macro-summary-cards">
+                    <div class="macro-card">
+                        <div class="mc-title">FED FUNDS RATE (DFF)</div>
+                        <div class="mc-val" id="card-fedfunds">--%</div>
+                        <div class="mc-sub">Overnight Policy Rate</div>
+                    </div>
+                    <div class="macro-card">
+                        <div class="mc-title">3M TREASURY (DGS3MO)</div>
+                        <div class="mc-val" id="card-3m">--%</div>
+                        <div class="mc-sub">Short-term Risk Free Benchmark</div>
+                    </div>
+                    <div class="macro-card">
+                        <div class="mc-title">2Y TREASURY (DGS2)</div>
+                        <div class="mc-val" id="card-2y">--%</div>
+                        <div class="mc-sub">Policy-sensitive Yield</div>
+                    </div>
+                    <div class="macro-card">
+                        <div class="mc-title">10Y TREASURY (DGS10)</div>
+                        <div class="mc-val" id="card-10y">--%</div>
+                        <div class="mc-sub">Benchmark Long Yield</div>
+                    </div>
+                    <div class="macro-card">
+                        <div class="mc-title">2s10s SPREAD</div>
+                        <div class="mc-val" id="card-spread">--</div>
+                        <div class="mc-sub">Yield Curve Slope</div>
+                    </div>
+                    <div class="macro-card">
+                        <div class="mc-title">CPI INFLATION (YoY)</div>
+                        <div class="mc-val" id="card-cpi">--%</div>
+                        <div class="mc-sub">Headline Consumer Price YoY</div>
+                    </div>
+                    <div class="macro-card">
+                        <div class="mc-title">UNEMPLOYMENT (UNRATE)</div>
+                        <div class="mc-val" id="card-unrate">--%</div>
+                        <div class="mc-sub">U-3 Civilian Unemployment</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: QUOTE ==================== -->
+        <section id="tab-quote" class="tab-pane">
+            <div class="quote-header-strip">
+                <div class="ticker-hero">
+                    <span class="hero-symbol" id="quote-ticker-symbol">AAPL</span>
+                    <span class="hero-price" id="quote-price">--.--</span>
+                    <span class="hero-chg" id="quote-chg">--.-- (--.--%)</span>
+                    <span class="badge badge-delayed">DELAYED</span>
+                </div>
+                <div class="quote-range-buttons">
+                    <span class="range-label">CHART RANGE:</span>
+                    <button class="range-btn" data-range="1M">1M</button>
+                    <button class="range-btn" data-range="6M">6M</button>
+                    <button class="range-btn active" data-range="1Y">1Y</button>
+                    <button class="range-btn" data-range="5Y">5Y</button>
+                </div>
+                <div class="panel-meta">
+                    <span id="quote-panel-time">UPDATED: --</span>
+                    <span class="panel-source">SRC: yfinance</span>
+                </div>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div class="dense-metrics-bar">
+                <div class="metric-box">
+                    <div class="mb-label">PREV CLOSE</div>
+                    <div class="mb-val" id="qm-prevclose">--.--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="mb-label">DAY HIGH</div>
+                    <div class="mb-val" id="qm-dayhigh">--.--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="mb-label">DAY LOW</div>
+                    <div class="mb-val" id="qm-daylow">--.--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="mb-label">52W HIGH</div>
+                    <div class="mb-val" id="qm-52high">--.--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="mb-label">52W LOW</div>
+                    <div class="mb-val" id="qm-52low">--.--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="mb-label">50-DAY MA</div>
+                    <div class="mb-val highlight-ma50" id="qm-ma50">--.--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="mb-label">200-DAY MA</div>
+                    <div class="mb-val highlight-ma200" id="qm-ma200">--.--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="mb-label">VOLUME</div>
+                    <div class="mb-val" id="qm-volume">--</div>
+                </div>
+            </div>
+
+            <!-- Canvas Chart Panel -->
+            <div class="panel mt-10">
+                <div class="panel-header">
+                    <span class="panel-title">TECHNICAL CHART WITH 50-DAY &amp; 200-DAY MOVING AVERAGES + VOLUME</span>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-box" style="background:#ffaa00;"></span> PRICE</span>
+                        <span class="legend-item"><span class="legend-box" style="background:#00d2d3;"></span> 50-MA</span>
+                        <span class="legend-item"><span class="legend-box" style="background:#ff6b81;"></span> 200-MA</span>
+                        <span class="legend-item"><span class="legend-box" style="background:#576574;"></span> VOL</span>
+                    </div>
+                </div>
+                <div class="panel-body chart-wrapper">
+                    <canvas id="quote-price-canvas" class="terminal-canvas" height="360"></canvas>
+                    <canvas id="quote-volume-canvas" class="terminal-canvas volume-canvas" height="100"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FA (FUNDAMENTALS) ==================== -->
+        <section id="tab-fa" class="tab-pane">
+            <div class="fa-hero-bar">
+                <div class="fa-info">
+                    <span class="fa-ticker" id="fa-ticker-display">AAPL</span>
+                    <span class="fa-name" id="fa-company-name">Apple Inc.</span>
+                    <span class="fa-cik" id="fa-cik-display">CIK: 0000320193</span>
+                </div>
+                <div class="panel-meta">
+                    <span id="fa-updated-time">UPDATED: --</span>
+                    <span class="panel-source">SRC: SEC EDGAR (data.sec.gov companyfacts &amp; submissions)</span>
+                </div>
+            </div>
+
+            <div id="fa-etf-note" class="alert-box" style="display:none;"></div>
+
+            <div class="dense-grid grid-2col mt-10">
+                <!-- Last 8 Quarters Financial Facts -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">LAST 8 QUARTERS FINANCIALS (XBRL US-GAAP)</span>
+                        <span class="panel-source">Units: USD ($ Millions/Billions)</span>
+                    </div>
+                    <div class="panel-body table-responsive">
+                        <table class="terminal-table" id="fa-quarters-table">
+                            <thead>
+                                <tr>
+                                    <th>QUARTER</th>
+                                    <th>DATE</th>
+                                    <th class="num">REVENUE</th>
+                                    <th class="num">NET INC</th>
+                                    <th class="num">EPS (DIL)</th>
+                                    <th class="num">GROSS %</th>
+                                    <th class="num">NET %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="7" class="loading-cell">Loading SEC company facts from database...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Latest SEC Filings -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">OFFICIAL SEC EDGAR FILINGS (10-K, 10-Q, 8-K)</span>
+                        <span class="panel-source">Direct links to SEC.gov archives</span>
+                    </div>
+                    <div class="panel-body table-responsive">
+                        <table class="terminal-table" id="fa-filings-table">
+                            <thead>
+                                <tr>
+                                    <th>FORM</th>
+                                    <th>FILED DATE</th>
+                                    <th>DESCRIPTION</th>
+                                    <th>ACCESS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="4" class="loading-cell">Loading official SEC filings from database...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: RISK ==================== -->
+        <section id="tab-risk" class="tab-pane">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">RISK METRICS (252 TRADING DAYS DAILY LOG RETURNS)</span>
+                    <div class="panel-meta">
+                        <span class="badge badge-standard">WINDOW: 252D</span>
+                        <span id="risk-updated-time">UPDATED: --</span>
+                        <span class="panel-source">SRC: yfinance &amp; FRED DGS3MO</span>
+                    </div>
+                </div>
+                <div class="panel-body table-responsive">
+                    <table class="terminal-table" id="risk-metrics-table">
+                        <thead>
+                            <tr>
+                                <th>TICKER</th>
+                                <th class="num">ANN RETURN</th>
+                                <th class="num">ANN VOLATILITY</th>
+                                <th class="num">SHARPE RATIO</th>
+                                <th class="num">BETA (VS SPY)</th>
+                                <th class="num">MAX DRAWDOWN</th>
+                                <th class="num">R_f (3M FRED)</th>
+                                <th class="num">DAYS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="8" class="loading-cell">Loading risk calculations from database...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Heatmap Panel -->
+            <div class="panel mt-10">
+                <div class="panel-header">
+                    <span class="panel-title">DAILY LOG RETURN CORRELATION HEATMAP</span>
+                    <div class="heatmap-legend">
+                        <span class="hm-leg-item" style="color:#ff4757;">-1.0 (Inverse)</span>
+                        <span class="hm-leg-item" style="color:#777777;">0.0 (Uncorrelated)</span>
+                        <span class="hm-leg-item" style="color:#2ed573;">+1.0 (Positive)</span>
+                    </div>
+                </div>
+                <div class="panel-body table-responsive correlation-container" id="correlation-matrix-container">
+                    <div class="loading-cell">Computing correlation matrix...</div>
+                </div>
+            </div>
+
+            <!-- Definitions Box -->
+            <div class="panel mt-10 info-box-panel">
+                <div class="panel-header"><span class="panel-title">STRICT MATHEMATICAL DEFINITIONS USED</span></div>
+                <div class="panel-body info-text-grid">
+                    <div><strong>Daily Log Return:</strong> <code>r_t = ln(P_t / P_{t-1})</code> on Adjusted Close</div>
+                    <div><strong>Annualized Volatility:</strong> <code>std(r) * sqrt(252)</code> (ddof=1)</div>
+                    <div><strong>Annualized Return:</strong> <code>mean(r) * 252</code></div>
+                    <div><strong>Sharpe Ratio:</strong> <code>(Annualized Return - R_f) / Annualized Volatility</code></div>
+                    <div><strong>Risk-free Rate R_f:</strong> Latest FRED 3-Month Treasury (DGS3MO) / 100</div>
+                    <div><strong>Beta vs SPY:</strong> <code>cov(r_stock, r_SPY) / var(r_SPY)</code></div>
+                    <div><strong>Max Drawdown:</strong> Largest peak-to-trough decline: <code>max_t ((peak_t - P_t) / peak_t)</code></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: NEWS ==================== -->
+        <section id="tab-news" class="tab-pane">
+            <div class="news-top-bar">
+                <div class="news-filter-wrapper">
+                    <label for="news-ticker-filter">FILTER TICKER:</label>
+                    <select id="news-ticker-filter" class="terminal-select">
+                        <option value="ALL">ALL WATCHLIST TICKERS</option>
+                        <option value="AAPL">AAPL</option>
+                        <option value="MSFT">MSFT</option>
+                        <option value="NVDA">NVDA</option>
+                        <option value="AMZN">AMZN</option>
+                        <option value="GOOGL">GOOGL</option>
+                        <option value="META">META</option>
+                        <option value="TSLA">TSLA</option>
+                        <option value="JPM">JPM</option>
+                        <option value="V">V</option>
+                        <option value="SPY">SPY</option>
+                        <option value="QQQ">QQQ</option>
+                    </select>
+                </div>
+                <div class="panel-meta">
+                    <span id="news-updated-time">UPDATED: --</span>
+                    <span class="panel-source">SRC: Yahoo / Google News RSS + ProsusAI/finbert</span>
+                </div>
+            </div>
+
+            <!-- Average Sentiment Strip -->
+            <div class="panel mt-10">
+                <div class="panel-header">
+                    <span class="panel-title">AVERAGE FINBERT SENTIMENT SCORE BY TICKER</span>
+                    <span class="panel-source">Local FinBERT inference: Positive / Neutral / Negative</span>
+                </div>
+                <div class="panel-body sentiment-cards-grid" id="sentiment-summary-grid">
+                    <div class="loading-cell">Loading sentiment metrics...</div>
+                </div>
+            </div>
+
+            <!-- News Articles Table -->
+            <div class="panel mt-10">
+                <div class="panel-header">
+                    <span class="panel-title">LATEST 10 HEADLINES PER TICKER (REAL HEADLINES ONLY)</span>
+                    <span class="panel-source">Never mocked or generated; backed by direct links</span>
+                </div>
+                <div class="panel-body table-responsive">
+                    <table class="terminal-table" id="news-articles-table">
+                        <thead>
+                            <tr>
+                                <th style="width:70px;">TICKER</th>
+                                <th style="width:110px;">SENTIMENT</th>
+                                <th style="width:70px;" class="num">CONF</th>
+                                <th>HEADLINE &amp; ARTICLE LINK</th>
+                                <th style="width:140px;">PUBLISHER</th>
+                                <th style="width:130px;">DATE</th>
+                                <th style="width:130px;">FEED SOURCE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="7" class="loading-cell">Loading headlines and FinBERT scores...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: ECO ==================== -->
+        <section id="tab-eco" class="tab-pane">
+            <div class="eco-hero-bar">
+                <span class="panel-title">FRED MACROECONOMIC DATA &amp; YIELD CURVE</span>
+                <div class="panel-meta">
+                    <span id="eco-updated-time">UPDATED: --</span>
+                    <span class="panel-source">SRC: Federal Reserve Bank of St. Louis (FRED public CSV)</span>
+                </div>
+            </div>
+
+            <!-- Yield Curve Panel -->
+            <div class="panel mt-10">
+                <div class="panel-header">
+                    <span class="panel-title">U.S. TREASURY YIELD CURVE (3M, 2Y, 10Y CONSTANT MATURITY)</span>
+                    <div class="yc-values-strip" id="yc-strip">
+                        <span>3M: <strong id="yc-3m">--%</strong></span>
+                        <span>2Y: <strong id="yc-2y">--%</strong></span>
+                        <span>10Y: <strong id="yc-10y">--%</strong></span>
+                    </div>
+                </div>
+                <div class="panel-body chart-wrapper">
+                    <canvas id="yield-curve-canvas" class="terminal-canvas" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Macro Charts Grid -->
+            <div class="dense-grid grid-2col mt-10">
+                <!-- Interest Rates Trend Chart -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">INTEREST RATES: FED FUNDS (DFF), 2Y (DGS2), 10Y (DGS10)</span>
+                    </div>
+                    <div class="panel-body chart-wrapper">
+                        <canvas id="rates-trend-canvas" class="terminal-canvas" height="240"></canvas>
+                    </div>
+                </div>
+
+                <!-- Inflation CPI YoY Trend Chart -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">CONSUMER PRICE INDEX (CPIAUCSL) YoY % CHANGE</span>
+                    </div>
+                    <div class="panel-body chart-wrapper">
+                        <canvas id="cpi-trend-canvas" class="terminal-canvas" height="240"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unemployment Trend Chart -->
+            <div class="panel mt-10">
+                <div class="panel-header">
+                    <span class="panel-title">CIVILIAN UNEMPLOYMENT RATE (UNRATE) TREND</span>
+                </div>
+                <div class="panel-body chart-wrapper">
+                    <canvas id="unrate-trend-canvas" class="terminal-canvas" height="200"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Watchlist Selection Modal -->
+    <div id="watchlist-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">CUSTOMIZE WATCHLIST (TICKER UNIVERSE)</span>
+                <button id="close-modal-btn" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="watchlist-search-add">
+                    <span class="strip-lbl">ADD ANY YAHOO FINANCE TICKER:</span>
+                    <div class="wl-add-input-row">
+                        <input type="text" id="add-ticker-input" class="cmd-input" placeholder="Search any symbol (e.g. AMD, TSM, PLTR, NFLX, COIN, BTC-USD)..." autocomplete="off">
+                        <button id="add-ticker-btn" class="cmd-btn">+ ADD</button>
+                    </div>
+                    <div id="add-ticker-suggestions" class="cmd-suggestions" style="display:none;"></div>
+                </div>
+                <p class="modal-desc mt-10">Active watchlist tickers (toggle on/off or add custom tickers from Yahoo Finance):</p>
+                <div class="ticker-checkbox-grid" id="ticker-checkbox-grid">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-watchlist-btn" class="cmd-btn">[SAVE WATCHLIST]</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar Footer -->
+    <footer class="terminal-footer">
+        <div class="footer-left">
+            <span>SONA AI TERMINAL</span> | <span>NO MOCK DATA</span> | <span>REAL TIME DELAYED</span>
+        </div>
+        <div class="footer-center" id="footer-status-msg">
+            Ready. Type command or press F1-F6 to navigate.
+        </div>
+        <div class="footer-right">
+            <span>DATABASE: CACHED</span> | <span id="footer-db-status">ONLINE</span>
+        </div>
+    </footer>
+
+    <script src="/static/terminal.js"></script>
+</body>
+</html>

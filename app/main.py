@@ -38,13 +38,26 @@ async def startup_event():
         logger.info(f"✓ Static directory found: {static_dir}")
         
     # Check if required HTML files exist
-    required_files = ["landing.html", "index.html"]
+    required_files = ["landing.html", "index.html", "terminal.html"]
     for file in required_files:
         file_path = os.path.join(static_dir, file)
         if os.path.exists(file_path):
             logger.info(f"✓ Found: {file}")
         else:
             logger.error(f"✗ Missing: {file}")
+
+    # Initialize Terminal database and background sync
+    try:
+        from app.terminal.database import init_db
+        from app.terminal.scheduler import start_scheduler, run_initial_data_sync
+        import threading
+        init_db()
+        start_scheduler()
+        sync_thread = threading.Thread(target=run_initial_data_sync, kwargs={"force": False}, daemon=True)
+        sync_thread.start()
+        logger.info("✓ Sona Ai Terminal database & background scheduler initialized")
+    except Exception as e:
+        logger.warning(f"Terminal background initialization notice: {e}")
     
     logger.info("Startup complete!")
 
@@ -76,6 +89,17 @@ async def read_dashboard(request: Request):
         logger.error(f"Error serving dashboard: {e}")
         return HTMLResponse(
             content=f"<h1>Error loading dashboard</h1><p>{str(e)}</p>",
+            status_code=500
+        )
+
+@app.get("/terminal", response_class=HTMLResponse)
+async def read_terminal(request: Request):
+    try:
+        return templates.TemplateResponse(request, "terminal.html")
+    except Exception as e:
+        logger.error(f"Error serving terminal: {e}")
+        return HTMLResponse(
+            content=f"<h1>Error loading terminal</h1><p>{str(e)}</p>",
             status_code=500
         )
 
@@ -122,15 +146,19 @@ async def google_verification():
     return FileResponse("app/static/google1e9c8c59e6a3e781.html", media_type="text/html")
 
 from app.api import routes
+from app.terminal.router import router as terminal_router
 
 app.include_router(routes.router, prefix="/api")
+app.include_router(terminal_router, prefix="/api")
+app.include_router(terminal_router, prefix="/api/terminal")
 
 @app.get("/api/health")
 async def health_check():
     return {
         "status": "ok", 
-        "message": "Sona AI Stock Analysis API is running",
+        "message": "Sona AI Stock Analysis & Terminal API is running",
         "version": "1.0.0",
+        "terminal": "online",
         "python_version": os.sys.version
     }
 

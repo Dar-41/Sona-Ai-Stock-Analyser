@@ -38,7 +38,7 @@ async def startup_event():
         logger.info(f"✓ Static directory found: {static_dir}")
         
     # Check if required HTML files exist
-    required_files = ["landing.html", "index.html", "terminal.html"]
+    required_files = ["landing.html", "index.html", "terminal.html", "metal_monitor.html"]
     for file in required_files:
         file_path = os.path.join(static_dir, file)
         if os.path.exists(file_path):
@@ -103,6 +103,17 @@ async def read_terminal(request: Request):
             status_code=500
         )
 
+@app.get("/metal-monitor", response_class=HTMLResponse)
+async def read_metal_monitor(request: Request):
+    try:
+        return templates.TemplateResponse(request, "metal_monitor.html")
+    except Exception as e:
+        logger.error(f"Error serving metal monitor: {e}")
+        return HTMLResponse(
+            content=f"<h1>Error loading metal monitor</h1><p>{str(e)}</p>",
+            status_code=500
+        )
+
 @app.get("/about", response_class=HTMLResponse)
 async def read_about(request: Request):
     try:
@@ -147,18 +158,22 @@ async def google_verification():
 
 from app.api import routes
 from app.terminal.router import router as terminal_router
+from app.metal_monitor.router import router as metal_monitor_router
 
 app.include_router(routes.router, prefix="/api")
 app.include_router(terminal_router, prefix="/api")
 app.include_router(terminal_router, prefix="/api/terminal")
+app.include_router(metal_monitor_router, prefix="/api/metal-monitor")
+app.include_router(metal_monitor_router, prefix="/api")
 
 @app.get("/api/health")
 async def health_check():
     return {
         "status": "ok", 
-        "message": "Sona AI Stock Analysis & Terminal API is running",
+        "message": "Sona AI Stock Analysis, Terminal & Metal Monitor API is running",
         "version": "1.0.0",
         "terminal": "online",
+        "metal_monitor": "online",
         "python_version": os.sys.version
     }
 

@@ -758,6 +758,15 @@ const App = () => {
                         <span><i data-lucide="terminal" className="w-4 h-4 text-amber-400"></i></span>
                         Terminal
                     </a>
+                    <a
+                        href="/metal-monitor"
+                        target="_blank"
+                        className="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border border-purple-500/40 text-purple-400 bg-purple-500/10 hover:bg-purple-500/20 hover:border-purple-400"
+                        title="Open Sona Ai Metal Monitor"
+                    >
+                        <span><i data-lucide="gem" className="w-4 h-4 text-purple-400"></i></span>
+                        Metal Monitor
+                    </a>
                 </div>
             </header>
 

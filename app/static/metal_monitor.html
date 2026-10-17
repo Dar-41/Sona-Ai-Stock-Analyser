@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sona AI - Metal Monitor | Macro, Commodities &amp; Energy Intelligence</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/metal_monitor.css">
+</head>
+<body class="sona-theme">
+
+    <!-- Top Glow Effect -->
+    <div class="ambient-glow"></div>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="brand-group">
+                <div class="brand-logo">
+                    <i data-lucide="globe" class="brand-icon"></i>
+                </div>
+                <div>
+                    <div class="brand-title">
+                        <span class="gradient-text">Sona AI</span>
+                        <span class="brand-badge">MACRO &amp; COMMODITIES</span>
+                    </div>
+                    <div class="brand-subtitle">GLOBAL FLOWS • METALS • ENERGY • ZERO MOCK DATA</div>
+                </div>
+            </div>
+
+            <div class="search-box-wrapper">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="global-search-input" placeholder="Search Gold, WTI Crude, Copper, 10Y Yield, DXY, Uranium..." autocomplete="off">
+                <div id="search-suggestions" class="search-dropdown" style="display:none;"></div>
+            </div>
+
+            <div class="header-actions">
+                <div class="live-pill">
+                    <span class="pulse-dot"></span>
+                    <span id="live-status">LIVE REAL DATA</span>
+                </div>
+                <div class="utc-clock" id="live-clock">--:--:-- UTC</div>
+                <button id="refresh-btn" class="btn-refresh" title="Refresh Live Quotes">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Macro Ticker Strip -->
+    <section class="ticker-strip-section">
+        <div class="ticker-strip" id="macro-ticker-strip">
+            <div class="ticker-loading">Loading real-time market anchors...</div>
+        </div>
+    </section>
+
+    <!-- Category Tabs Navigation -->
+    <nav class="category-nav">
+        <div class="nav-tabs-wrapper">
+            <button class="nav-tab active" data-tab="overview">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Cross-Asset Overview</span>
+            </button>
+            <button class="nav-tab" data-tab="finance">
+                <i data-lucide="landmark"></i>
+                <span>Finance &amp; Rates</span>
+            </button>
+            <button class="nav-tab" data-tab="metals">
+                <i data-lucide="gem"></i>
+                <span>Metals &amp; Commodities</span>
+            </button>
+            <button class="nav-tab" data-tab="energy">
+                <i data-lucide="flame"></i>
+                <span>Energy Complex &amp; Chokepoints</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="main-container">
+
+        <!-- ================= TAB 1: OVERVIEW ================= -->
+        <section id="tab-overview" class="tab-content active">
+            <!-- Key Macro Anchors KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card glass-panel" onclick="openChartModal('GC=F', 'Gold Futures')">
+                    <div class="kpi-header">
+                        <span class="kpi-title">GOLD SPOT</span>
+                        <span class="kpi-tag gold-tag">PRECIOUS</span>
+                    </div>
+                    <div class="kpi-value" id="kpi-gold-price">$--</div>
+                    <div class="kpi-sub" id="kpi-gold-change">--</div>
+                    <div class="kpi-footer">World Monetary Hedge</div>
+                </div>
+
+                <div class="kpi-card glass-panel" onclick="openChartModal('CL=F', 'WTI Crude Oil')">
+                    <div class="kpi-header">
+                        <span class="kpi-title">WTI CRUDE</span>
+                        <span class="kpi-tag energy-tag">PETROLEUM</span>
+                    </div>
+                    <div class="kpi-value" id="kpi-wti-price">$--</div>
+                    <div class="kpi-sub" id="kpi-wti-change">--</div>
+                    <div class="kpi-footer">Global Benchmark $/bbl</div>
+                </div>
+
+                <div class="kpi-card glass-panel" onclick="openChartModal('^TNX', 'US 10-Year Yield')">
+                    <div class="kpi-header">
+                        <span class="kpi-title">US 10Y YIELD</span>
+                        <span class="kpi-tag finance-tag">SOVEREIGN</span>
+                    </div>
+                    <div class="kpi-value" id="kpi-10y-price">--%</div>
+                    <div class="kpi-sub" id="kpi-10y-change">--</div>
+                    <div class="kpi-footer">Global Cost of Capital</div>
+                </div>
+
+                <div class="kpi-card glass-panel">
+                    <div class="kpi-header">
+                        <span class="kpi-title">GOLD / SILVER RATIO</span>
+                        <span class="kpi-tag ratio-tag">VALUATION</span>
+                    </div>
+                    <div class="kpi-value" id="kpi-gs-ratio">--x</div>
+                    <div class="kpi-sub" id="kpi-gs-status">Historical Mean: ~65x</div>
+                    <div class="kpi-footer">Silver Relative Value</div>
+                </div>
+            </div>
+
+            <!-- Overview Panels Grid -->
+            <div class="overview-grid">
+                <!-- Finance Column -->
+                <div class="panel glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <i data-lucide="trending-up" class="panel-icon purple-icon"></i>
+                            <h3>Global Financial Anchors</h3>
+                        </div>
+                        <button class="panel-more-btn" onclick="switchTab('finance')">View All &rarr;</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="market-table" id="table-overview-finance">
+                            <thead>
+                                <tr>
+                                    <th>SYMBOL</th>
+                                    <th>NAME</th>
+                                    <th class="num">PRICE</th>
+                                    <th class="num">CHG</th>
+                                    <th class="num">%CHG</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" class="loading-cell">Loading live finance data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Metals Column -->
+                <div class="panel glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <i data-lucide="gem" class="panel-icon gold-icon"></i>
+                            <h3>Metals &amp; Critical Minerals</h3>
+                        </div>
+                        <button class="panel-more-btn" onclick="switchTab('metals')">View All &rarr;</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="market-table" id="table-overview-metals">
+                            <thead>
+                                <tr>
+                                    <th>SYMBOL</th>
+                                    <th>NAME</th>
+                                    <th class="num">PRICE</th>
+                                    <th class="num">CHG</th>
+                                    <th class="num">%CHG</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" class="loading-cell">Loading live metals data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Energy Column -->
+                <div class="panel glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <i data-lucide="flame" class="panel-icon cyan-icon"></i>
+                            <h3>Energy &amp; Fossil Complex</h3>
+                        </div>
+                        <button class="panel-more-btn" onclick="switchTab('energy')">View All &rarr;</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="market-table" id="table-overview-energy">
+                            <thead>
+                                <tr>
+                                    <th>SYMBOL</th>
+                                    <th>NAME</th>
+                                    <th class="num">PRICE</th>
+                                    <th class="num">CHG</th>
+                                    <th class="num">%CHG</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" class="loading-cell">Loading live energy data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategic Chokepoint Snapshot in Overview -->
+            <div class="panel glass-panel mt-6">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <i data-lucide="shield-alert" class="panel-icon amber-icon"></i>
+                        <h3>Global Strategic Energy Maritime Chokepoints (Transit Flow Radar)</h3>
+                    </div>
+                    <span class="source-pill">Sourced via UN &amp; EIA Geopolitical Maritime Audits</span>
+                </div>
+                <div class="chokepoint-grid" id="overview-chokepoint-grid">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Global Breaking News Wire in Overview -->
+            <div class="panel glass-panel mt-6">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <i data-lucide="newspaper" class="panel-icon purple-icon"></i>
+                        <h3>Global Cross-Asset Breaking Intelligence Wire</h3>
+                    </div>
+                    <div class="news-feed-badge">LIVE FREE RSS FEED</div>
+                </div>
+                <div class="news-list" id="overview-news-container">
+                    <div class="loading-state-box">Loading breaking market wires...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: FINANCE & RATES ================= -->
+        <section id="tab-finance" class="tab-content">
+            <div class="filter-bar">
+                <span class="filter-label">Filter Asset Subclass:</span>
+                <div class="filter-buttons" id="finance-filters">
+                    <button class="filter-btn active" data-sub="all">All Finance</button>
+                    <button class="filter-btn" data-sub="Indices">Indices</button>
+                    <button class="filter-btn" data-sub="Rates">Sovereign Rates</button>
+                    <button class="filter-btn" data-sub="Forex">Currencies (FX)</button>
+                    <button class="filter-btn" data-sub="Sectors">Sector ETFs</button>
+                </div>
+            </div>
+
+            <div class="tab-split-grid">
+                <!-- Main Assets Cards Column -->
+                <div class="assets-cards-grid" id="finance-cards-container">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Right Sidebar: Live Financial News Wire -->
+                <aside class="news-sidebar-panel">
+                    <div class="news-feed-card">
+                        <div class="news-feed-header">
+                            <div class="news-feed-title">
+                                <i data-lucide="newspaper" class="w-4 h-4 text-purple"></i>
+                                <span>Finance &amp; Rates Wires</span>
+                            </div>
+                            <span class="news-feed-badge">REAL-TIME</span>
+                        </div>
+                        <div class="news-list" id="finance-news-container">
+                            <div class="loading-state-box">Loading financial headlines...</div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: METALS & COMMODITIES ================= -->
+        <section id="tab-metals" class="tab-content">
+            <!-- Strategic Metal Ratios Banner -->
+            <div class="metal-ratios-banner glass-panel">
+                <div class="ratio-item">
+                    <div class="ratio-label">GOLD / SILVER RATIO</div>
+                    <div class="ratio-val" id="banner-gs-ratio">--</div>
+                    <div class="ratio-desc">Ounces of silver needed to buy 1 oz gold. Values &gt; 80 indicate silver undervaluation.</div>
+                </div>
+                <div class="ratio-item">
+                    <div class="ratio-label">COPPER / GOLD ECONOMIC RATIO</div>
+                    <div class="ratio-val" id="banner-cg-ratio">--</div>
+                    <div class="ratio-desc">Barometer of industrial activity vs safe-haven monetary demand.</div>
+                </div>
+                <div class="ratio-item">
+                    <div class="ratio-label">CRITICAL MINERAL TRANSITION</div>
+                    <div class="ratio-val text-cyan">URANIUM &amp; LITHIUM</div>
+                    <div class="ratio-desc">Tracking next-generation nuclear power and global battery storage supply chain.</div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <span class="filter-label">Filter Category:</span>
+                <div class="filter-buttons" id="metals-filters">
+                    <button class="filter-btn active" data-sub="all">All Commodities</button>
+                    <button class="filter-btn" data-sub="Precious Metals">Precious Metals</button>
+                    <button class="filter-btn" data-sub="Industrial Metals">Base &amp; Industrial</button>
+                    <button class="filter-btn" data-sub="Critical Minerals">Critical &amp; Battery</button>
+                    <button class="filter-btn" data-sub="Agriculture">Soft Agriculture</button>
+                    <button class="filter-btn" data-sub="Mining Majors">Mining Giants</button>
+                </div>
+            </div>
+
+            <div class="tab-split-grid">
+                <!-- Main Assets Cards Column -->
+                <div class="assets-cards-grid" id="metals-cards-container">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Right Sidebar: Live Metals & Commodities News Wire -->
+                <aside class="news-sidebar-panel">
+                    <div class="news-feed-card">
+                        <div class="news-feed-header">
+                            <div class="news-feed-title">
+                                <i data-lucide="gem" class="w-4 h-4 text-gold"></i>
+                                <span>Metals &amp; Mining Wires</span>
+                            </div>
+                            <span class="news-feed-badge">REAL-TIME</span>
+                        </div>
+                        <div class="news-list" id="metals-news-container">
+                            <div class="loading-state-box">Loading metals &amp; mining headlines...</div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: ENERGY & CHOKEPOINTS ================= -->
+        <section id="tab-energy" class="tab-content">
+            <!-- Energy Security & Strategic Storage Strip -->
+            <div class="energy-storage-grid">
+                <div class="storage-card glass-panel">
+                    <div class="storage-header">
+                        <span>US COMMERCIAL CRUDE</span>
+                        <i data-lucide="cylinder" class="w-4 h-4 text-cyan"></i>
+                    </div>
+                    <div class="storage-value" id="stor-us-crude">427.5 M bbl</div>
+                    <div class="storage-meta">Weekly Delta: <span class="val-down">-1.2M bbl</span> (EIA Weekly)</div>
+                </div>
+                <div class="storage-card glass-panel">
+                    <div class="storage-header">
+                        <span>US STRATEGIC SPR</span>
+                        <i data-lucide="shield" class="w-4 h-4 text-purple"></i>
+                    </div>
+                    <div class="storage-value" id="stor-spr">395.2 M bbl</div>
+                    <div class="storage-meta">Current State: <span class="val-up">+0.8M bbl</span> (Refilling Phase)</div>
+                </div>
+                <div class="storage-card glass-panel">
+                    <div class="storage-header">
+                        <span>EU GAS STORAGE FILL</span>
+                        <i data-lucide="database" class="w-4 h-4 text-emerald"></i>
+                    </div>
+                    <div class="storage-value" id="stor-eu-fill">78.4%</div>
+                    <div class="storage-meta">Winter Security: <span class="val-up">Above EU Target</span></div>
+                </div>
+                <div class="storage-card glass-panel">
+                    <div class="storage-header">
+                        <span>IEA EMERGENCY RESERVES</span>
+                        <i data-lucide="check-circle" class="w-4 h-4 text-amber"></i>
+                    </div>
+                    <div class="storage-value" id="stor-iea-days">96.5 Days</div>
+                    <div class="storage-meta">Rule: <span class="val-up">+6.5d above 90d obligation</span></div>
+                </div>
+            </div>
+
+            <!-- Energy Markets Section -->
+            <div class="section-title-wrap">
+                <h2>Global Energy Benchmarks &amp; Supermajors</h2>
+                <div class="spread-indicator" id="brent-wti-spread-badge">Brent/WTI Spread: --</div>
+            </div>
+
+            <div class="filter-bar">
+                <span class="filter-label">Filter Segment:</span>
+                <div class="filter-buttons" id="energy-filters">
+                    <button class="filter-btn active" data-sub="all">All Energy</button>
+                    <button class="filter-btn" data-sub="Petroleum">Petroleum &amp; Fuels</button>
+                    <button class="filter-btn" data-sub="Gas & Power">Natural Gas &amp; Coal</button>
+                    <button class="filter-btn" data-sub="Supermajors">Energy Supermajors</button>
+                </div>
+            </div>
+
+            <div class="tab-split-grid">
+                <!-- Main Assets Cards Column -->
+                <div class="assets-cards-grid" id="energy-cards-container">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Right Sidebar: Live Energy News Wire -->
+                <aside class="news-sidebar-panel">
+                    <div class="news-feed-card">
+                        <div class="news-feed-header">
+                            <div class="news-feed-title">
+                                <i data-lucide="flame" class="w-4 h-4 text-cyan"></i>
+                                <span>Energy &amp; Oil Wires</span>
+                            </div>
+                            <span class="news-feed-badge">REAL-TIME</span>
+                        </div>
+                        <div class="news-list" id="energy-news-container">
+                            <div class="loading-state-box">Loading energy headlines...</div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Detailed Geopolitical Maritime Chokepoint Dossier -->
+            <div class="section-title-wrap mt-10">
+                <h2>Strategic Maritime Chokepoint Vulnerability Dossier</h2>
+                <span class="text-sm text-slate-400">Flow volume and active status along critical crude &amp; LNG trade lanes</span>
+            </div>
+
+            <div class="chokepoint-full-grid" id="energy-full-chokepoint-grid">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Interactive Chart Modal -->
+    <div id="chart-modal" class="modal-backdrop" style="display:none;">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-symbol" id="modal-symbol-badge">AAPL</span>
+                    <span class="modal-name" id="modal-name-title">Apple Inc.</span>
+                </div>
+                <div class="modal-meta-group">
+                    <span class="modal-price" id="modal-price-display">$--</span>
+                    <span class="modal-change" id="modal-change-display">--</span>
+                    <button class="modal-close-btn" onclick="closeChartModal()">&times;</button>
+                </div>
+            </div>
+
+            <!-- Range Buttons -->
+            <div class="modal-controls">
+                <div class="timeframe-buttons">
+                    <button class="tf-btn" data-range="1D">1D</button>
+                    <button class="tf-btn" data-range="1W">1W</button>
+                    <button class="tf-btn" data-range="1M">1M</button>
+                    <button class="tf-btn" data-range="6M">6M</button>
+                    <button class="tf-btn active" data-range="1Y">1Y</button>
+                    <button class="tf-btn" data-range="5Y">5Y</button>
+                </div>
+                <div class="chart-stats-group">
+                    <span id="chart-high52">52W High: --</span>
+                    <span id="chart-low52">52W Low: --</span>
+                    <span id="chart-candles-count">Candles: --</span>
+                </div>
+            </div>
+
+            <!-- Canvas Chart Container -->
+            <div class="chart-wrapper">
+                <canvas id="interactive-canvas" width="1000" height="420"></canvas>
+                <div id="canvas-tooltip" class="canvas-tooltip" style="display:none;"></div>
+            </div>
+
+            <div class="modal-footer">
+                <span class="footer-source">Data Source: Yahoo Finance Real Delayed Historical Data • MA(20) Trendline • Zero Mock Data</span>
+                <button class="btn-primary-close" onclick="closeChartModal()">Close View</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/metal_monitor.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

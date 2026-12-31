@@ -47,7 +47,7 @@ git push
 
 2. **Add Your Property**
    - Click "Add Property"
-   - Enter: `https://sonaai.in`
+   - Enter: `https://sonaai.pro`
    - Choose verification method (HTML tag or DNS)
 
 3. **Verify Ownership**
@@ -56,24 +56,24 @@ git push
 
 4. **Submit Your Sitemap**
    - Once verified, go to "Sitemaps" in the left menu
-   - Enter: `https://sonaai.in/sitemap.xml`
+   - Enter: `https://sonaai.pro/sitemap.xml`
    - Click "Submit"
 
 ### Step 3: Request Indexing
 
 1. In Google Search Console, use the **URL Inspection Tool**
-2. Enter: `https://sonaai.in`
+2. Enter: `https://sonaai.pro`
 3. Click "Request Indexing"
 4. Repeat for:
-   - `https://sonaai.in/about`
-   - `https://sonaai.in/dashboard`
+   - `https://sonaai.pro/about`
+   - `https://sonaai.pro/dashboard`
 
 ### Step 4: Submit to Other Search Engines
 
 **Bing Webmaster Tools**
 - Visit: https://www.bing.com/webmasters
 - Add your site
-- Submit sitemap: `https://sonaai.in/sitemap.xml`
+- Submit sitemap: `https://sonaai.pro/sitemap.xml`
 
 **Yandex Webmaster**
 - Visit: https://webmaster.yandex.com
@@ -110,7 +110,7 @@ This will help you rank for more keywords.
 
 ## 🔍 How to Check If You're Indexed
 
-1. **Google Search**: Type `site:sonaai.in` in Google
+1. **Google Search**: Type `site:sonaai.pro` in Google
 2. **Google Search Console**: Check "Coverage" report
 3. **Direct Search**: Search for "Sona AI stock analyser"
 
@@ -157,8 +157,8 @@ Secondary:
 
 **If your site isn't indexed after 2 weeks:**
 
-1. Check robots.txt: `https://sonaai.in/robots.txt`
-2. Check sitemap: `https://sonaai.in/sitemap.xml`
+1. Check robots.txt: `https://sonaai.pro/robots.txt`
+2. Check sitemap: `https://sonaai.pro/sitemap.xml`
 3. Look for errors in Google Search Console
 4. Make sure your site is accessible (not behind a login)
 5. Check if your domain is penalized (rare for new sites)

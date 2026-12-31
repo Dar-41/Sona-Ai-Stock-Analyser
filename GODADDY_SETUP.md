@@ -1,6 +1,6 @@
 # GoDaddy India → Vercel Domain Setup
 
-## Quick Setup Guide for sonaai.in
+## Quick Setup Guide for sonaai.pro
 
 ### Part 1: Vercel Dashboard (5 minutes)
 
@@ -11,8 +11,8 @@
 2. **Add Domain**
    - Click **Settings** tab
    - Click **Domains** in sidebar
-   - Enter: `sonaai.in` → Click **Add**
-   - Enter: `www.sonaai.in` → Click **Add**
+   - Enter: `sonaai.pro` → Click **Add**
+   - Enter: `www.sonaai.pro` → Click **Add**
 
 3. **Note the DNS Instructions**
    - Vercel will show you what DNS records to add
@@ -28,7 +28,7 @@
 
 #### Step 2: Access DNS Management
 1. Click on **My Products** or **Domains**
-2. Find `sonaai.in` in your domain list
+2. Find `sonaai.pro` in your domain list
 3. Click the **DNS** button next to it
    - Or click the domain name → **Manage DNS**
 
@@ -36,7 +36,7 @@
 
 You'll see a list of DNS records. Here's what to do:
 
-##### A. Update A Record (for sonaai.in)
+##### A. Update A Record (for sonaai.pro)
 
 **If an A record with Name "@" exists:**
 1. Click the **pencil icon** (edit) next to it
@@ -52,7 +52,7 @@ You'll see a list of DNS records. Here's what to do:
 5. **TTL**: `600 seconds`
 6. Click **Save**
 
-##### B. Add CNAME Record (for www.sonaai.in)
+##### B. Add CNAME Record (for www.sonaai.pro)
 
 1. Click **Add** button (or **Add Record**)
 2. Select **Type**: `CNAME`
@@ -98,14 +98,14 @@ Plus any existing MX, TXT records for email (keep those).
 #### Test Your Domain
 ```bash
 # Check if DNS is propagated
-dig sonaai.in
+dig sonaai.pro
 
 # Should show:
-# sonaai.in.  600  IN  A  76.76.21.21
+# sonaai.pro.  600  IN  A  76.76.21.21
 ```
 
 #### Visit Your Site
-- Open browser and go to: `https://sonaai.in`
+- Open browser and go to: `https://sonaai.pro`
 - May show SSL warning initially (normal)
 - Vercel will auto-provision SSL certificate within 1 hour
 
@@ -139,7 +139,7 @@ dig sonaai.in
 
 ### Email Configuration (If using email)
 
-If you're using email with sonaai.in (like contact@sonaai.in):
+If you're using email with sonaai.pro (like contact@sonaai.pro):
 
 **DO NOT DELETE these records:**
 - MX records (mail exchange)
@@ -156,19 +156,19 @@ If you're using email with sonaai.in (like contact@sonaai.in):
 
 ```bash
 # Check A record
-nslookup sonaai.in
+nslookup sonaai.pro
 
 # Check CNAME for www
-nslookup www.sonaai.in
+nslookup www.sonaai.pro
 
 # Detailed DNS info (Mac/Linux)
-dig sonaai.in
-dig www.sonaai.in
+dig sonaai.pro
+dig www.sonaai.pro
 ```
 
 ### Check DNS Propagation Globally:
 - Visit: https://www.whatsmydns.net
-- Enter: `sonaai.in`
+- Enter: `sonaai.pro`
 - Select: `A` record
 - Should show: `76.76.21.21` globally
 
@@ -188,15 +188,15 @@ dig www.sonaai.in
 
 ## Final Checklist
 
-- [ ] Added `sonaai.in` in Vercel dashboard
-- [ ] Added `www.sonaai.in` in Vercel dashboard
+- [ ] Added `sonaai.pro` in Vercel dashboard
+- [ ] Added `www.sonaai.pro` in Vercel dashboard
 - [ ] Added A record in GoDaddy: `@ → 76.76.21.21`
 - [ ] Added CNAME record in GoDaddy: `www → cname.vercel-dns.com`
 - [ ] Removed conflicting/parking page records
 - [ ] Kept MX and email-related records (if applicable)
 - [ ] Waited at least 30 minutes
 - [ ] Checked Vercel dashboard for "Valid Configuration"
-- [ ] Tested `https://sonaai.in` in browser
+- [ ] Tested `https://sonaai.pro` in browser
 - [ ] SSL certificate showing as secure 🔒
 
 ---
@@ -213,7 +213,7 @@ dig www.sonaai.in
 
 ---
 
-**Domain**: sonaai.in  
+**Domain**: sonaai.pro  
 **Registrar**: GoDaddy India  
 **Hosting**: Vercel  
 **Setup Date**: December 13, 2025

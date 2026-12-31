@@ -1,6 +1,6 @@
 # 🚀 Sona AI - Advanced Stock Market Analysis Platform
 
-**Live Site**: [https://sonaai.in](https://sonaai.in)
+**Live Site**: [https://sonaai.pro](https://sonaai.pro)
 
 Institutional-grade stock analysis application with AI-powered insights, Smart Money Concepts (SMC), and real-time market data. Built by [Darsh Sheth](https://www.linkedin.com/in/darsh-sheth-1779bb185).
 

@@ -1,7 +1,7 @@
-# Domain Setup Guide: sonaai.in → Vercel
+# Domain Setup Guide: sonaai.pro → Vercel
 
 ## Overview
-This guide will help you connect your custom domain `sonaai.in` to your Vercel-deployed stock analysis application.
+This guide will help you connect your custom domain `sonaai.pro` to your Vercel-deployed stock analysis application.
 
 ## Step-by-Step Instructions
 
@@ -17,9 +17,9 @@ This guide will help you connect your custom domain `sonaai.in` to your Vercel-d
    - Click on **Domains** in the left sidebar
 
 3. **Add Your Domain**
-   - Enter `sonaai.in` in the domain input field
+   - Enter `sonaai.pro` in the domain input field
    - Click **Add**
-   - Optionally, also add `www.sonaai.in` for the www subdomain
+   - Optionally, also add `www.sonaai.pro` for the www subdomain
 
 ### Step 2: Configure DNS Records
 
@@ -34,7 +34,7 @@ This is the easiest and most reliable method:
    - Typically: `ns1.vercel-dns.com` and `ns2.vercel-dns.com`
 
 2. **Update Nameservers at Your Registrar**
-   - Login to your domain registrar (where you bought sonaai.in)
+   - Login to your domain registrar (where you bought sonaai.pro)
    - Find DNS/Nameserver settings
    - Replace existing nameservers with Vercel's nameservers:
      ```
@@ -51,13 +51,13 @@ This is the easiest and most reliable method:
 
 If you want to keep your current nameservers:
 
-1. **For Root Domain (sonaai.in)**
+1. **For Root Domain (sonaai.pro)**
    - Type: `A`
    - Name: `@` (or leave blank)
    - Value: `76.76.21.21`
    - TTL: `3600` (or default)
 
-2. **For WWW Subdomain (www.sonaai.in)**
+2. **For WWW Subdomain (www.sonaai.pro)**
    - Type: `CNAME`
    - Name: `www`
    - Value: `cname.vercel-dns.com`
@@ -75,7 +75,7 @@ If you want to keep your current nameservers:
    - Wait for "Valid Configuration" status
 
 2. **Test Your Domain**
-   - Once configured, visit `https://sonaai.in`
+   - Once configured, visit `https://sonaai.pro`
    - Vercel automatically provisions SSL certificates
    - Your site should load with HTTPS
 
@@ -114,10 +114,10 @@ If you want to keep your current nameservers:
 
 1. **Check DNS Propagation**
    - Use [whatsmydns.net](https://www.whatsmydns.net)
-   - Enter `sonaai.in` and check A record globally
+   - Enter `sonaai.pro` and check A record globally
 
 2. **Verify DNS Records**
-   - Use `dig sonaai.in` (Mac/Linux) or `nslookup sonaai.in` (Windows)
+   - Use `dig sonaai.pro` (Mac/Linux) or `nslookup sonaai.pro` (Windows)
    - Should point to Vercel's IP or nameservers
 
 3. **Check Vercel Status**
@@ -146,24 +146,24 @@ Run these commands to verify your DNS setup:
 
 ```bash
 # Check A record
-dig sonaai.in A
+dig sonaai.pro A
 
 # Check CNAME record for www
-dig www.sonaai.in CNAME
+dig www.sonaai.pro CNAME
 
 # Check nameservers
-dig sonaai.in NS
+dig sonaai.pro NS
 
 # Alternative using nslookup
-nslookup sonaai.in
+nslookup sonaai.pro
 ```
 
 ## Expected Results
 
 Once everything is configured correctly:
 
-✅ `https://sonaai.in` → Your Vercel app  
-✅ `https://www.sonaai.in` → Your Vercel app (if configured)  
+✅ `https://sonaai.pro` → Your Vercel app  
+✅ `https://www.sonaai.pro` → Your Vercel app (if configured)  
 ✅ SSL certificate automatically applied  
 ✅ HTTP automatically redirects to HTTPS  
 
@@ -178,11 +178,11 @@ Once everything is configured correctly:
 - **Propagation Time**: DNS changes typically take 1-24 hours, sometimes up to 48 hours
 - **SSL Certificates**: Automatically provisioned by Vercel via Let's Encrypt
 - **Email**: If you use email with your domain, make sure to preserve MX records
-- **Subdomains**: You can add multiple subdomains (e.g., `api.sonaai.in`, `blog.sonaai.in`)
+- **Subdomains**: You can add multiple subdomains (e.g., `api.sonaai.pro`, `blog.sonaai.pro`)
 
 ---
 
-**Last Updated**: December 13, 2025  
-**Domain**: sonaai.in  
+**Last Updated**: December 31, 2026  
+**Domain**: sonaai.pro  
 **Hosting**: Vercel  
 **Project**: Stock Analysis App (SonaAI)
